@@ -53,4 +53,10 @@
         spark: { attrs: [ CLI FOSS permissive ]  requires: jdk  description: "Apache Spark — a unified analytics engine for large-scale data."  install: [ { via: sdkman } ] }
         flink: { attrs: [ daemon web FOSS permissive ]  requires: jdk  description: "Apache Flink — stream and batch data processing."  install: [ { via: sdkman } ] }
     }
+
+    // A fresh profile this plugin owns (no lower-layer definition, so no `+self` amend). Loading
+    // the plugin makes `data-science` selectable; removing it withdraws the profile with its layer.
+    profiles: {
+        data-science: [ hadoop  hive  hbase  sqoop  spark  flink ]
+    }
 }
