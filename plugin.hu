@@ -1,0 +1,19 @@
+{
+    // configsys-bigdata — the Apache Hadoop big-data ecosystem as configsys components.
+    //
+    // None of these are distro-packaged: each is an Apache release TARBALL (JVM-based,
+    // interdependent, needs a JDK + HADOOP_HOME/etc.), so they live in a plugin instead of base
+    // routes. Data-only — it ships NO code (the built-in tarball/sdkman drivers do the work), so
+    // there is no trust step: add it and the components resolve.
+    //
+    // Spark and Flink live here too: they moved out of base routes.hu (they're squarely big-data,
+    // and base shouldn't carry the ecosystem). They install via SDKMAN (their clean, versioned
+    // method); hadoop/hive/hbase/sqoop unpack their Apache tarball under a scoped dir, and a shell
+    // glue exports <TOOL>_HOME + PATH so the tools find each other and a JDK.
+    //
+    // NOTE: this installs the DISTRIBUTIONS. Actually running a cluster still needs site config
+    // (core-site.xml, hdfs-site.xml, hive-site.xml, …) and services — that part is yours.
+    name: configsys-bigdata
+    requires-abi: 1
+    data: [ bigdata.hu ]
+}

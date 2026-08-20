@@ -1,0 +1,56 @@
+{
+    // configsys-bigdata/bigdata.hu — the Apache Hadoop ecosystem.
+    //
+    // hadoop/hive/hbase/sqoop: Apache release TARBALLS from the PERMANENT archive host
+    // (archive.apache.org — dlcdn/downloads.apache.org only keep the latest release and 404 an
+    // older pin). Each unpacks under $CONFIGSYS_APP_DIR/<name> (strip:1 so bin/ lands at the top)
+    // and a <name>-dotfiles glue exports <TOOL>_HOME + PATH so the tools find each other. Bump the
+    // `static` versions here as releases roll (mind the extracted-dir name conventions per tool).
+    // spark/flink install via SDKMAN — their clean versioned method; they moved here from base.
+    //
+    // JAVA COMPATIBILITY: this stack targets Java 8/11 (Hive 4.2 adds 21; Spark/Flink want >=17).
+    // `requires: jdk` pulls the configsys default (JDK 21). If a tool balks, pin `jdk-17` for it and
+    // set JAVA_HOME. Installing the DISTRIBUTIONS is all this does — running a cluster still needs
+    // site config (core-site.xml, hdfs-site.xml, hive-site.xml, …) and started daemons; that's yours.
+    // [UNVERIFIED: URLs/versions/extract-dirs read from archive.apache.org listings; not install-tested here.]
+    components: {
+
+        hadoop: { attrs: [ CLI daemon FOSS permissive ]  requires: jdk  suggests: hadoop-dotfiles
+            description: "Apache Hadoop — the HDFS + YARN + MapReduce distributed-computing framework."
+            install: [ { via: tarball  installDir: "$CONFIGSYS_APP_DIR/hadoop"  strip: 1
+                         version: { static: "3.4.1" }
+                         url: "https://archive.apache.org/dist/hadoop/common/hadoop-$VERSION/hadoop-$VERSION.tar.gz" }
+                       { via: sdkman  standing: never-auto } ] }   // SDKMAN also packages hadoop (opt-in); tarball is default so HADOOP_HOME is a known path
+        hadoop-dotfiles: { install: [ { via: dotfiles  requires: bash-dotfiles  glue: hadoop } ] }
+
+        hive: { attrs: [ CLI FOSS permissive ]  requires: [ hadoop, jdk ]  suggests: hive-dotfiles
+            description: "Apache Hive — SQL (HiveQL) over Hadoop; `hive`/`beeline` clients + a metastore."
+            install: [ { via: tarball  installDir: "$CONFIGSYS_APP_DIR/hive"  strip: 1
+                         version: { static: "4.2.1" }
+                         // dir is `hive-$VERSION/` but the file is `apache-hive-$VERSION-bin.tar.gz` (asymmetric)
+                         url: "https://archive.apache.org/dist/hive/hive-$VERSION/apache-hive-$VERSION-bin.tar.gz" } ] }
+        hive-dotfiles: { install: [ { via: dotfiles  requires: bash-dotfiles  glue: hive } ] }
+
+        hbase: { attrs: [ CLI daemon FOSS permissive ]  requires: jdk  suggests: [ hbase-dotfiles, hadoop ]
+            description: "Apache HBase — a distributed, versioned, non-relational (NoSQL) column store on HDFS."
+            install: [ { via: tarball  installDir: "$CONFIGSYS_APP_DIR/hbase"  strip: 1
+                         version: { static: "2.5.15" }
+                         // the -hadoop3 build (for a Hadoop 3 stack); runs standalone out of the box
+                         url: "https://archive.apache.org/dist/hbase/$VERSION/hbase-$VERSION-hadoop3-bin.tar.gz" } ] }
+        hbase-dotfiles: { install: [ { via: dotfiles  requires: bash-dotfiles  glue: hbase } ] }
+
+        // sqoop — RETIRED to the Apache Attic (last release 1.4.7, Jan 2018; it will never update).
+        // Bulk transfer between Hadoop and RDBMSes; drop your JDBC driver jars into $SQOOP_HOME/lib.
+        sqoop: { attrs: [ CLI FOSS permissive legacy ]  requires: [ hadoop, jdk ]  suggests: sqoop-dotfiles
+            description: "Apache Sqoop — bulk transfer between Hadoop/HDFS and relational databases (retired/Attic)."
+            install: [ { via: tarball  installDir: "$CONFIGSYS_APP_DIR/sqoop"  strip: 1
+                         version: { static: "1.4.7" }
+                         url: "https://archive.apache.org/dist/sqoop/$VERSION/sqoop-$VERSION.bin__hadoop-2.6.0.tar.gz" } ] }
+        sqoop-dotfiles: { install: [ { via: dotfiles  requires: bash-dotfiles  glue: sqoop } ] }
+
+        // spark + flink — moved here from base routes.hu (they're big-data). SDKMAN is their clean,
+        // versioned install; both are self-contained (no HADOOP_HOME needed for local/standalone).
+        spark: { attrs: [ CLI FOSS permissive ]  requires: jdk  description: "Apache Spark — a unified analytics engine for large-scale data."  install: [ { via: sdkman } ] }
+        flink: { attrs: [ daemon web FOSS permissive ]  requires: jdk  description: "Apache Flink — stream and batch data processing."  install: [ { via: sdkman } ] }
+    }
+}
