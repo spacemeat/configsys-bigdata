@@ -3,8 +3,10 @@
     //
     // None of these are distro-packaged: each is an Apache release TARBALL (JVM-based,
     // interdependent, needs a JDK + HADOOP_HOME/etc.), so they live in a plugin instead of base
-    // routes. Data-only — it ships NO code (the built-in tarball/sdkman drivers do the work), so
-    // there is no trust step: add it and the components resolve.
+    // routes. Data-only — it ships NO Python code (the built-in tarball/sdkman/glue drivers do the
+    // work). Its shell glue is sourced by your shell, though, so configsys treats it as
+    // command-carrying data: after `plugin sync`, run `configsys plugin trust configsys-bigdata`
+    // before the glue installs.
     //
     // Spark and Flink live here too: they moved out of base routes.hu (they're squarely big-data,
     // and base shouldn't carry the ecosystem). They install via SDKMAN (their clean, versioned

@@ -5,8 +5,9 @@ Hadoop big-data ecosystem** — components that aren't distro-packaged and don't
 routes: they're JVM-based Apache release tarballs, interdependent, and each needs a JDK plus
 `HADOOP_HOME`/`HIVE_HOME`/… to function.
 
-It ships **no code** (the built-in `tarball`/`sdkman`/`dotfiles` drivers do the work), so there's
-**no trust step** — add it, sync it, and the components resolve.
+It ships **no Python code** (the built-in `tarball`/`sdkman`/`glue` drivers do the work). Its shell
+glue (`glue/shell/bash/`) is sourced by your shell, so it counts as command-carrying data: after
+`configsys plugin sync`, run `configsys plugin trust configsys-bigdata` before the glue installs.
 
 ## Components
 
